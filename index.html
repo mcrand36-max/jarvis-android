@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f"><meta name="description" content="JARVIS – persönlicher Sprachassistent">
+<link rel="manifest" href="manifest.json">
+<title>JARVIS · Persönlicher Assistent</title>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#0d1b2c;--line:#1d3852;--cyan:#51d9ff;--muted:#8da7bd;--white:#eaf7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 5%,#12304a 0,#07111f 55%);color:var(--white);font:16px system-ui,Arial,sans-serif;min-height:100vh}
+main{max-width:560px;margin:auto;padding:26px 18px 40px}.top{display:flex;justify-content:space-between;align-items:center}.brand{letter-spacing:.28em;font-size:12px;color:var(--cyan);font-weight:700}.status{font-size:11px;color:#91c8d8;border:1px solid var(--line);border-radius:20px;padding:7px 10px}
+h1{text-align:center;font-size:29px;letter-spacing:.18em;margin:28px 0 4px}.sub{text-align:center;color:var(--muted);font-size:13px}
+.core{width:218px;height:218px;margin:28px auto 24px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#123c59 0,#0a1c2d 54%,#07111f 70%);border:1px solid #28617b;box-shadow:0 0 35px #0e9bc455,inset 0 0 35px #0e9bc422}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #51d9ff66;border-radius:50%;inset:10px;animation:pulse 3s infinite}.core:after{inset:-8px;opacity:.5;animation-delay:1.2s}
+@keyframes pulse{50%{transform:scale(1.07);opacity:.2}}
+.orb{width:105px;height:105px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8fbff,#51d9ff 22%,#13739b 54%,#061827 76%);box-shadow:0 0 35px #51d9ff99}
+.core.listening .orb{box-shadow:0 0 65px #51d9ff;animation:beat .8s infinite alternate}@keyframes beat{to{transform:scale(1.08)}}
+.panel{background:#0b1a2acc;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0}
+.label{font-size:11px;letter-spacing:.15em;color:var(--cyan);text-transform:uppercase;margin-bottom:8px}
+#reply{min-height:46px;line-height:1.5;color:#d9edf7}#heard{font-size:13px;color:var(--muted);min-height:20px}
+.controls{display:flex;gap:10px;margin-top:12px}.mic{width:100%;border:0;border-radius:14px;background:linear-gradient(100deg,#167da3,#36c7eb);color:#00121c;font-weight:800;padding:16px;font-size:16px}
+input{width:100%;background:#061321;border:1px solid var(--line);border-radius:12px;color:white;padding:14px;font-size:15px;outline:none}.send{border:1px solid #28617b;background:#102b40;color:var(--cyan);border-radius:12px;padding:0 18px;font-weight:700}
+.quick{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.quick button{background:#0c2032;border:1px solid var(--line);color:#c9e8f5;border-radius:12px;padding:12px;text-align:left}
+.note{padding:10px 0;border-bottom:1px solid #183047;color:#cfe3ed;font-size:14px}.note:last-child{border:0}.foot{text-align:center;color:#64839b;font-size:11px;margin-top:22px}
+button{cursor:pointer}button:active{transform:scale(.98)}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">MISTA4IER7IEBEN · LAB</div><div class="status" id="status">● BEREIT</div></div>
+<h1>J.A.R.V.I.S.</h1><div class="sub">PERSÖNLICHER ASSISTENT · VERSION 1.0</div>
+<div class="core" id="core"><div class="orb"></div></div>
+<section class="panel"><div class="label">Systemantwort</div><div id="reply">System online. Ich bin bereit für deinen Befehl.</div><div id="heard"></div></section>
+<button class="mic" id="mic">🎙️  MIT JARVIS SPRECHEN</button>
+<div class="controls"><input id="command" placeholder="Oder Befehl eintippen …" autocomplete="off"><button class="send" id="send">LOS</button></div>
+<section class="panel"><div class="label">Schnellbefehle</div><div class="quick">
+<button data-cmd="Wie spät ist es?">🕒 Uhrzeit</button><button data-cmd="Welches Datum ist heute?">📅 Datum</button>
+<button data-cmd="Öffne YouTube">▶ YouTube öffnen</button><button data-cmd="Öffne Spotify">♫ Spotify öffnen</button>
+<button data-cmd="Zeige meine Notizen">📝 Notizen anzeigen</button><button data-cmd="Hilfe">❔ Hilfe</button>
+</div></section>
+<section class="panel"><div class="label">Lokales Gedächtnis · Notizen</div><div id="notes"><span style="color:#8da7bd">Noch keine Notizen gespeichert.</span></div></section>
+<div class="foot">V1.0 · Daten bleiben in diesem Browser auf deinem Gerät. Keine KI-API, keine Abo-Kosten.</div>
+</main>
+<script>
+const $=s=>document.querySelector(s), notesKey='jarvis_v1_notes';
+let notes=JSON.parse(localStorage.getItem(notesKey)||'[]');
+function renderNotes(){ $('#notes').innerHTML=notes.length?notes.map((n,i)=>`<div class="note">${escapeHtml(n)} <button aria-label="Notiz löschen" data-del="${i}" style="float:right;background:none;border:0;color:#7da9bf">×</button></div>`).join(''):'<span style="color:#8da7bd">Noch keine Notizen gespeichert.</span>'; }
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function speak(t){if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='de-DE';u.rate=1; speechSynthesis.speak(u);}
+function answer(t,voice=true){$('#reply').textContent=t; if(voice)speak(t);}
+function openUrl(url){window.open(url,'_blank','noopener');}
+function run(raw){
+ const s=raw.trim(), q=s.toLowerCase(); if(!s)return;
+ $('#heard').textContent='Befehl: „'+s+'“';
+ if(q==='hilfe'||q.includes('was kannst du')){answer('Ich kann Uhrzeit und Datum nennen, Webseiten öffnen, Notizen speichern und anzeigen. Sage zum Beispiel: Merke dir, Milch kaufen.');return;}
+ if(q.includes('wie spät')||q.includes('uhrzeit')){answer('Es ist '+new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}).format(new Date())+' Uhr.');return;}
+ if(q.includes('datum')||q.includes('welcher tag')){answer('Heute ist '+new Intl.DateTimeFormat('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())+'.');return;}
+ if(q.startsWith('merke dir ')||q.startsWith('speichere ')){let n=s.replace(/^merke dir\s+/i,'').replace(/^speichere\s+/i,'').trim();if(n){notes.unshift(n);localStorage.setItem(notesKey,JSON.stringify(notes));renderNotes();answer('Erledigt. Ich habe die Notiz gespeichert.');}else answer('Was soll ich speichern?');return;}
+ if(q.includes('zeige')&&q.includes('notiz')||q.includes('meine notizen')){answer(notes.length?'Du hast '+notes.length+' gespeicherte Notizen. Sie stehen auf dem Bildschirm.':'Du hast noch keine Notizen gespeichert.');return;}
+ if(q.includes('öffne youtube')){answer('Ich öffne YouTube.');openUrl('https://m.youtube.com');return;}
+ if(q.includes('öffne spotify')){answer('Ich öffne Spotify.');openUrl('https://open.spotify.com');return;}
+ if(q.includes('öffne google')){answer('Ich öffne Google.');openUrl('https://www.google.com');return;}
+ if(q.startsWith('suche ')){let term=s.slice(6);answer('Ich suche im Web nach '+term+'.');openUrl('https://www.google.com/search?q='+encodeURIComponent(term));return;}
+ answer('Diesen Befehl kenne ich in Version 1 noch nicht. Sage Hilfe, um die verfügbaren Befehle zu hören.');
+}
+$('#send').onclick=()=>{run($('#command').value);$('#command').value='';};
+$('#command').addEventListener('keydown',e=>{if(e.key==='Enter')$('#send').click();});
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>run(b.dataset.cmd));
+$('#notes').onclick=e=>{let b=e.target.closest('[data-del]');if(!b)return;notes.splice(Number(b.dataset.del),1);localStorage.setItem(notesKey,JSON.stringify(notes));renderNotes();answer('Notiz gelöscht.',false);};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('#mic').onclick=()=>{
+ if(!SR){answer('Spracherkennung ist in diesem Browser nicht verfügbar. Bitte nutze Chrome auf Android oder tippe deinen Befehl ein.');return;}
+ const r=new SR();r.lang='de-DE';r.continuous=false;r.interimResults=false;
+ $('#status').textContent='● HÖRE ZU';$('#core').classList.add('listening');$('#mic').textContent='🎙️  ICH HÖRE ZU …';
+ r.onresult=e=>{let t=e.results[0][0].transcript;$('#command').value=t;run(t);};
+ r.onerror=e=>answer('Spracherkennung nicht verfügbar: '+e.error+'. Du kannst den Befehl eintippen.',false);
+ r.onend=()=>{$('#status').textContent='● BEREIT';$('#core').classList.remove('listening');$('#mic').textContent='🎙️  MIT JARVIS SPRECHEN';};
+ try{r.start();}catch(e){answer('Mikrofon konnte nicht gestartet werden. Bitte erneut versuchen.',false);r.onend();}
+};
+renderNotes();
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
